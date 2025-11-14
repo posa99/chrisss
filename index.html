@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Three.js Project</title>
+  <!-- Inline SVG favicon to avoid browser 404 requests for /favicon.ico -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2016%2016'%3E%3Cpath%20fill='%23ff6fa6'%20d='M8%2014s6-4.35%206-7.5S10.5%201%208%204.25%202%202.5%202%206.5%208%2014%208%2014z'/%3E%3C/svg%3E">
+    <style>
+      html, body { height: 100%; margin: 0; }
+      body { background: #0e0e12; color: #e6e6e6; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; }
+      #app { position: fixed; inset: 0; overflow: hidden; }
+      .overlay {
+        position: fixed; left: 12px; top: 12px; padding: 8px 10px; border-radius: 6px;
+        background: rgba(0,0,0,.35); backdrop-filter: blur(6px);
+        font-size: 12px; line-height: 1.2; color: #cbd5e1; border: 1px solid rgba(255,255,255,.06);
+      }
+      .error { color: #fca5a5; }
+      .success { color: #22c55e; }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <div class="overlay">
+      <div style="display:flex;gap:8px;align-items:center;flex-direction:column;">
+        <span id="status" class="success">Three.js • orbit: drag • zoom: wheel</span>
+        <label style="font-size:11px;margin-top:6px;display:flex;gap:6px;align-items:center;"><input id="toggle-sound" type="checkbox" checked /> sound</label>
+        <label style="font-size:11px;display:flex;gap:6px;align-items:center;"><input id="toggle-pool" type="checkbox" checked /> pooling</label>
+  <label style="font-size:11px;display:flex;gap:6px;align-items:center;"><input id="toggle-ray" type="checkbox" /> debug ray</label>
+  <button id="test-pop" style="margin-top:6px;font-size:11px;padding:6px 8px;border-radius:6px;border:0;background:#ff6fa6;color:white;cursor:pointer;">Test pop</button>
+      </div>
+    </div>
+
+    <!-- optional pop sound; will be used by the app if available -->
+    <audio id="pop-audio" preload="auto">
+      <source src="https://freesound.org/data/previews/256/256113_3263906-lq.mp3" type="audio/mpeg">
+    </audio>
+
+    <script type="module" src="main.js"></script>
+  </body>
+</html>

@@ -211,7 +211,7 @@ function report(err) {
     // Populate with a few small sprite hearts scattered around the scene
     const cuteGroup = new THREE.Group();
     scene.add(cuteGroup);
-    const TARGET_CUTE = 14;
+    const TARGET_CUTE = 8; // reduced for performance
     const cuteColors = ['#ff6fa6', '#ffb6d9', '#ffd6e8', '#ff9ab3'];
 
     function createCuteSprite(hex) {
@@ -303,7 +303,7 @@ function report(err) {
 
     // Spawn many small heart sprites at position (THREE.Vector3)
     // source: optional object to mimic appearance from (Sprite or Mesh)
-    function spawnHeartExplosion(pos, count = 28, source = null) {
+    function spawnHeartExplosion(pos, count = 18, source = null) { // reduced count for performance
       // play pop sound with helper fallback
       if (enableSound) playPopSound();
 
@@ -352,7 +352,7 @@ function report(err) {
     const testPopBtn = document.getElementById('test-pop');
     if (testPopBtn) testPopBtn.addEventListener('click', () => {
       const center = new THREE.Vector3(0, 0, 0.5);
-      spawnHeartExplosion(center, 48, null);
+      spawnHeartExplosion(center, 24, null); // reduced for performance
     });
 
   // Raycaster and pointer (declare early to avoid TDZ when event handlers reference them)
@@ -459,8 +459,8 @@ function report(err) {
       }
     });
 
-    // Add particle field to enrich the scene
-    const particlesCount = 300;
+    // Add particle field to enrich the scene (reduced count for performance)
+    const particlesCount = 150;
     const particlesGeo = new THREE.BufferGeometry();
     const positions = new Float32Array(particlesCount * 3);
     for (let i = 0; i < particlesCount; i++) {
@@ -497,6 +497,25 @@ function report(err) {
   const backLight = new THREE.DirectionalLight(0xffcbd6, 0.45);
   backLight.position.set(0, 3, -6);
   scene.add(backLight);
+
+    // Twinkling Stars: Create 30 sprites for starry background (cheaper than point lights)
+    const stars = [];
+    const starColors = ['#ffffff', '#e6f3ff', '#d1e7ff', '#b8d4ff']; // soft whites and blues
+    for (let i = 0; i < 30; i++) {
+      const tex = makeSmallHeartTextureHex(starColors[Math.floor(Math.random() * starColors.length)], 16);
+      const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false });
+      const star = new THREE.Sprite(mat);
+      star.position.set(
+        (Math.random() - 0.5) * 40,
+        8 + Math.random() * 8, // high y for background
+        (Math.random() - 0.5) * 40
+      );
+      star.scale.setScalar(0.05 + Math.random() * 0.05);
+      star.userData.twinklePhase = Math.random() * Math.PI * 2;
+      star.userData.twinkleSpeed = 0.5 + Math.random() * 0.5;
+      scene.add(star);
+      stars.push(star);
+    }
 
     // Resize
     function onResize() {
@@ -566,6 +585,29 @@ function report(err) {
         floatHeart.rotation.z += 0.003 + i * 0.0005;
         floatHeart.position.y += Math.sin(elapsed * 0.6 + floatHeart.userData.offset) * 0.01;
         floatHeart.position.x += Math.cos(elapsed * 0.4 + floatHeart.userData.offset) * 0.005;
+
+        // Spawn particle trails for floating hearts (reduced frequency for performance)
+        if (Math.random() < 0.02) { // 2% chance per frame to spawn trail
+          let trailSp;
+          const pooled = getPooledParticle();
+          if (pooled) {
+            trailSp = pooled.mesh;
+            trailSp.material = pooled.mat;
+            trailSp.visible = true;
+          } else {
+            const tex = makeSmallHeartTextureHex('#ff6fa8', 32);
+            const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false });
+            trailSp = new THREE.Sprite(mat);
+            scene.add(trailSp);
+          }
+          trailSp.position.copy(floatHeart.position).add(new THREE.Vector3(
+            (Math.random() - 0.5) * 0.05,
+            (Math.random() - 0.5) * 0.05,
+            (Math.random() - 0.5) * 0.05
+          ));
+          trailSp.scale.setScalar(0.02);
+          heartParticles.push({ mesh: trailSp, vel: new THREE.Vector3(0, 0, 0), life: 0.5, maxLife: 0.5, pooled: !!pooled, mat: trailSp.material });
+        }
       });
 
       // Pulse particles alpha/position subtly
@@ -581,6 +623,12 @@ function report(err) {
         const pulse = Math.sin(elapsed * 0.8) * 0.1 + 0.9; // subtle pulsing
         ground.material.emissiveIntensity = 0.5 * pulse;
       }
+
+      // Animate twinkling stars
+      stars.forEach(star => {
+        const twinkle = Math.sin(elapsed * star.userData.twinkleSpeed + star.userData.twinklePhase) * 0.5 + 0.5;
+        star.material.opacity = 0.3 + twinkle * 0.7;
+      });
 
       // Update heart explosion particles using delta
       for (let i = heartParticles.length - 1; i >= 0; i--) {
